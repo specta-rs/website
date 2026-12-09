@@ -67,16 +67,14 @@ export function parseExports(ts, files, entrypoints, { sourceUrl = "" } = {}) {
               : dependency;
             if (!statement?.parent || !ts.isSourceFile(statement.parent))
               continue;
-            if (
-              !(
-                ts.isFunctionDeclaration(statement) ||
-                ts.isTypeAliasDeclaration(statement) ||
-                ts.isInterfaceDeclaration(statement) ||
-                ts.isClassDeclaration(statement) ||
-                ts.isEnumDeclaration(statement) ||
-                ts.isVariableStatement(statement)
-              )
-            )
+            if (!(
+              ts.isFunctionDeclaration(statement) ||
+              ts.isTypeAliasDeclaration(statement) ||
+              ts.isInterfaceDeclaration(statement) ||
+              ts.isClassDeclaration(statement) ||
+              ts.isEnumDeclaration(statement) ||
+              ts.isVariableStatement(statement)
+            ))
               continue;
             if (
               statement.modifiers?.some(
