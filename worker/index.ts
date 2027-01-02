@@ -40,6 +40,11 @@ export default {
       return Response.redirect(new URL("/docs/specta", url).toString(), 302);
     }
 
+    const legacyRedirect = legacyRedirectFor(url.pathname);
+    if (legacyRedirect !== undefined) {
+      return Response.redirect(new URL(legacyRedirect, url).toString(), 301);
+    }
+
     if (url.pathname.startsWith("/docs") || markdownPages.has(url.pathname)) {
       if (url.pathname.endsWith(".md")) {
         return markdownResponse(await env.ASSETS.fetch(request));
@@ -53,6 +58,19 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+const legacyPaths: Record<string, string> = {
+  "/docs/besu/roadmap": "/docs/besu",
+  "/docs/besu/schema/rls": "/docs/besu",
+  "/rspc": "/docs/rspc",
+};
+
+function legacyRedirectFor(pathname: string) {
+  if (legacyPaths[pathname] !== undefined) return legacyPaths[pathname];
+  if (pathname.startsWith("/rspc/")) return "/docs/rspc";
+  if (/^\/docs\/tauri-specta\/v\d+/.test(pathname)) return "/docs/tauri-specta";
+  return undefined;
+}
 
 function acceptsMarkdown(request: Request) {
   const accept = request.headers.get("Accept") ?? "";
